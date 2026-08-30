@@ -8,6 +8,7 @@ from langchain_chroma import Chroma
 from langchain_core.runnables import RunnablePassthrough
 from dotenv import load_dotenv
 import os, getpass
+from .prompt_strings import QUESTION_PROMPT, REFINE_PROMPT, ANSWER_PROMPT
 
 load_dotenv()
 
@@ -22,9 +23,10 @@ google_api_key = os.getenv("GOOGLE_API_KEY")
 
 
 
-def file_processing():
+def file_processing(file_path):
     """Load the PDF document and create chunks"""
-    reader = PdfReader("data/Forex_Trading_For_Total_Beginners.pdf")
+    # reader = PdfReader("data/Forex_Trading_For_Total_Beginners.pdf")
+    reader = PdfReader(file_path)
 
     docs = [
         Document(
@@ -52,16 +54,18 @@ def file_processing():
     return final_doc, chunks
 
 
-def llm_pipeline():
+def llm_pipeline(file_path):
     """Create LLM pipeline with the question and answer chains"""
+    
+    final_doc, chunks = file_processing(file_path)
     
     groq = ChatGroq(
      model="openai/gpt-oss-120b"
     )
     
-    question_prompt = PromptTemplate.from_template(question_prompt)
+    question_prompt = PromptTemplate.from_template(QUESTION_PROMPT)
 
-    refine_prompt = PromptTemplate.from_template(refine_prompt)
+    refine_prompt = PromptTemplate.from_template(REFINE_PROMPT)
     
     refine_chain = load_summarize_chain(
     llm=groq,
@@ -71,7 +75,7 @@ def llm_pipeline():
     refine_prompt=refine_prompt
     )
 
-    questions = refine_chain.run(file_processing[0])
+    questions = refine_chain.run(final_doc)
     
     quizes = questions.split("\n\n")
     
@@ -82,13 +86,13 @@ def llm_pipeline():
         model="gemini-embedding-2-preview"
     )
     
-    chroma_store = Chroma.from_documents(documents=file_processing[1], embedding=embedding)
+    chroma_store = Chroma.from_documents(documents=chunks, embedding=embedding)
     chroma_retriever = chroma_store.as_retriever()
     
     answer_prompt = PromptTemplate.from_template(
        answer_prompt
     )
     
-    answer_chain = {"context": chroma_retriever, "question": RunnablePassthrough()} | answer_prompt | groq
+    answer_chain = {"context": chroma_retriever, "question": RunnablePassthrough()} | ANSWER_PROMPT | groq
     
     return answer_chain, quizes 

@@ -1,4 +1,4 @@
-question_prompt = (
+QUESTION_PROMPT = (
     """
     You are creating questions for an interview in the relevant field.
 
@@ -18,7 +18,7 @@ question_prompt = (
     """
 )
 
-refine_prompt = (
+REFINE_PROMPT = (
     """
     Given the list of questions above, evaluate whether they are feasible, and if not, 
     refine them to fit the context and relevance of the topic of discussion.
@@ -28,7 +28,7 @@ refine_prompt = (
     """
 )
 
-answer_prompt = (
+ANSWER_PROMPT = (
     """
     You are a helpful assistant answering questions about a document.
 

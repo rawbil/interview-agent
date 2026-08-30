@@ -12,8 +12,8 @@ langserve==0.3.3
 langgraph>=1.2.11
 langchain-tavily==0.2.18
 pypdf== 6.16.2
-# tiktoken
-# fastapi
-# uvicorn
-# jinja2
-# python-multipart
+tiktoken
+fastapi
+uvicorn
+jinja2
+python-multipart
