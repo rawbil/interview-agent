@@ -1,0 +1,28 @@
+Question,Answer
+"1. Identify the programming languages, frameworks, and databases that Bildad Simiyu utilized during his internship at **AAA Platforms Limited**, and explain the primary responsibilities he performed there.","**Programming languages, frameworks, and databases used**
+
+- **Programming language:** PHP (the language behind the Laravel framework)  
+- **Framework:** Laravel  
+- **Database:** MySQL  
+
+**Primary responsibilities at AAA Platforms Limited (Intern, May 2025 – July 2025)**  
+
+- Developed backend applications with Laravel and MySQL.  
+- Designed and implemented database structures, wrote SQL queries, and created API endpoints.  
+- Collaborated with developers and designers to deliver software solutions from initial conception through deployment.  
+- Took part in testing, debugging, and ongoing maintenance of the applications.  "
+"2. Outline the key features and technologies integrated into the **HeyBuddy101** service marketplace platform, including how real‑time communication and mobile payments are handled.","**HeyBuddy101 – Service Marketplace Platform**
+
+| Aspect | Details (from the document) |
+|--------|-----------------------------|
+| **Core purpose** | Connects users with service providers (“buddies”) for services such as **travel, tutoring, and adventure experiences**. |
+| **Architecture** | Described as a **full‑stack service platform** that was **designed, developed, and deployed** end‑to‑end. |
+| **Real‑time communication** | **Implemented real‑time chat functionality** so that users and service providers can communicate seamlessly while using the marketplace. |
+| **Mobile payments** | The platform **integrates the M‑Pay/M‑Pesa Daraja API** to provide **secure mobile payment and transaction handling**. |
+| **Key technologies** | • Full‑stack web development (frontend + backend)  <br>• Real‑time chat (likely using websockets or a similar real‑time messaging framework)  <br>• M‑Pesa Daraja API for mobile payments  <br>• Hosted at https://heybuddy101.com |
+
+**Summary**  
+HeyBuddy101 is a full‑stack marketplace that lets users book travel, tutoring, and adventure services. It features a built‑in real‑time chat to enable instant communication between users and providers, and it handles payments securely by integrating the M‑Pesa Daraja (M‑Pay) API for mobile transactions."
+"3. Describe the machine‑learning component of the **Smart Inventory Management System** project, specifying the forecasting model used and the business problem it addresses for SMEs.","The Smart Inventory Management System includes a **machine‑learning component that performs time‑series demand forecasting**.  
+- **Forecasting model used:** Facebook Prophet (a time‑series forecasting model).  
+- **Business problem addressed:** For small‑ and medium‑size enterprises (SMEs), the system uses this model to predict future product demand, enabling the business to track daily inventory activity, anticipate how much stock will be needed, and automatically flag potential stock‑outs. This helps SMEs manage their inventory more efficiently and avoid lost sales due to unavailable items."

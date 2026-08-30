@@ -3,11 +3,308 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Interview Agent</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #202124;
+            background: #f6f8fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        main {
+            width: min(960px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 40px 0;
+        }
+
+        header {
+            margin-bottom: 28px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: clamp(2rem, 5vw, 3.25rem);
+            line-height: 1;
+            letter-spacing: 0;
+        }
+
+        p {
+            margin: 0;
+            color: #5f6368;
+            line-height: 1.6;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+            gap: 20px;
+            align-items: start;
+        }
+
+        section,
+        aside {
+            background: #ffffff;
+            border: 1px solid #dde3ea;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 12px 32px rgba(32, 33, 36, 0.06);
+        }
+
+        h2 {
+            margin: 0 0 16px;
+            font-size: 1.1rem;
+            letter-spacing: 0;
+        }
+
+        form {
+            display: grid;
+            gap: 14px;
+        }
+
+        label {
+            display: grid;
+            gap: 8px;
+            font-weight: 650;
+        }
+
+        .hint {
+            color: #5f6368;
+            font-size: 0.9rem;
+            font-weight: 500;
+            line-height: 1.45;
+        }
+
+        input[type="file"],
+        input[type="text"] {
+            width: 100%;
+            min-height: 44px;
+            border: 1px solid #c8d0d9;
+            border-radius: 6px;
+            padding: 10px 12px;
+            font: inherit;
+            background: #ffffff;
+        }
+
+        input[type="file"] {
+            padding: 8px;
+        }
+
+        button {
+            min-height: 44px;
+            width: fit-content;
+            border: 0;
+            border-radius: 6px;
+            padding: 0 16px;
+            font: inherit;
+            font-weight: 700;
+            color: #ffffff;
+            background: #146c5a;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: wait;
+            opacity: 0.7;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .status {
+            min-height: 24px;
+            color: #5f6368;
+            font-size: 0.95rem;
+        }
+
+        .error {
+            color: #b42318;
+        }
+
+        .success {
+            color: #146c5a;
+        }
+
+        pre {
+            min-height: 180px;
+            max-height: 420px;
+            overflow: auto;
+            margin: 0;
+            padding: 14px;
+            border-radius: 6px;
+            background: #101418;
+            color: #edf2f7;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        a {
+            color: #135d9e;
+            font-weight: 650;
+        }
+
+        @media (max-width: 760px) {
+            main {
+                width: min(100% - 24px, 960px);
+                padding: 24px 0;
+            }
+
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h1>Hello World</h1>
-    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Accusantium ab repudiandae aliquid numquam neque saepe, veniam vitae praesentium quo enim? Repellat iure dolor reprehenderit rerum, fuga soluta doloremque facilis omnis.</p>
-    <p>Alias aliquam harum impedit accusamus eum, saepe a quaerat soluta est omnis eaque mollitia illum, eos molestiae fugit? Quibusdam adipisci, impedit molestias molestiae ipsa laudantium necessitatibus harum autem accusamus consequuntur!</p>
+    <main>
+        <header>
+            <h1>Interview Agent</h1>
+            <p>Upload a PDF, generate interview questions and answers, then open the CSV output.</p>
+        </header>
+
+        <div class="workspace">
+            <section>
+                <h2>Document</h2>
+                <form id="upload-form">
+                    <label for="pdf-file">
+                        PDF file
+                        <input id="pdf-file" name="pdf_file" type="file" accept="application/pdf,.pdf" required>
+                        <span class="hint">Use a PDF with 10 pages or fewer.</span>
+                    </label>
+                    <div class="actions">
+                        <button id="upload-button" type="submit">Upload PDF</button>
+                        <span id="upload-status" class="status"></span>
+                    </div>
+                </form>
+
+                <form id="analyze-form" style="margin-top: 24px;">
+                    <label for="pdf-filename">
+                        Uploaded file path
+                        <input id="pdf-filename" name="pdf_filename" type="text" placeholder="static/docs/example.pdf" required>
+                    </label>
+                    <div class="actions">
+                        <button id="analyze-button" type="submit">Analyze PDF</button>
+                        <span id="analyze-status" class="status"></span>
+                    </div>
+                </form>
+            </section>
+
+            <aside>
+                <h2>Result</h2>
+                <pre id="result-output">Waiting for a PDF upload.</pre>
+                <p id="download-link" style="margin-top: 14px;"></p>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        const uploadForm = document.querySelector("#upload-form");
+        const analyzeForm = document.querySelector("#analyze-form");
+        const uploadButton = document.querySelector("#upload-button");
+        const analyzeButton = document.querySelector("#analyze-button");
+        const uploadStatus = document.querySelector("#upload-status");
+        const analyzeStatus = document.querySelector("#analyze-status");
+        const filenameInput = document.querySelector("#pdf-filename");
+        const resultOutput = document.querySelector("#result-output");
+        const downloadLink = document.querySelector("#download-link");
+
+        function setStatus(element, message, type = "") {
+            element.textContent = message;
+            element.className = `status ${type}`;
+        }
+
+        async function readResponse(response) {
+            const text = await response.text();
+
+            try {
+                return JSON.parse(text);
+            } catch {
+                try {
+                    return JSON.parse(JSON.parse(text));
+                } catch {
+                    return text;
+                }
+            }
+        }
+
+        uploadForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            setStatus(uploadStatus, "Uploading...");
+            uploadButton.disabled = true;
+            downloadLink.textContent = "";
+
+            try {
+                const formData = new FormData(uploadForm);
+                const response = await fetch("/upload", {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await readResponse(response);
+
+                if (!response.ok) {
+                    throw new Error(data.error || data.detail || (typeof data === "string" ? data : JSON.stringify(data, null, 2)));
+                }
+
+                const savedPath = data.file_path || (data.filename ? `static/docs/${data.filename}` : "");
+                filenameInput.value = savedPath;
+                resultOutput.textContent = JSON.stringify(data, null, 2);
+                setStatus(uploadStatus, "Uploaded", "success");
+            } catch (error) {
+                resultOutput.textContent = error.message;
+                setStatus(uploadStatus, "Upload failed", "error");
+            } finally {
+                uploadButton.disabled = false;
+            }
+        });
+
+        analyzeForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            setStatus(analyzeStatus, "Analyzing...");
+            analyzeButton.disabled = true;
+            downloadLink.textContent = "";
+
+            try {
+                const formData = new FormData(analyzeForm);
+                const response = await fetch("/analyze", {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await readResponse(response);
+
+                if (!response.ok) {
+                    throw new Error(data.error || (typeof data === "string" ? data : JSON.stringify(data, null, 2)));
+                }
+
+                resultOutput.textContent = JSON.stringify(data, null, 2);
+                setStatus(analyzeStatus, "Complete", "success");
+
+                if (data.output_file) {
+                    downloadLink.innerHTML = `<a href="${data.output_file}" target="_blank" rel="noopener">Open generated CSV</a>`;
+                }
+            } catch (error) {
+                resultOutput.textContent = error.message;
+                setStatus(analyzeStatus, "Analyze failed", "error");
+            } finally {
+                analyzeButton.disabled = false;
+            }
+        });
+    </script>
 </body>
 </html>

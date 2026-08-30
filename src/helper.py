@@ -6,6 +6,7 @@ from langchain_core.prompts import PromptTemplate
 from langchain_classic.chains import load_summarize_chain
 from langchain_chroma import Chroma
 from langchain_core.runnables import RunnablePassthrough
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from dotenv import load_dotenv
 import os, getpass
 from .prompt_strings import QUESTION_PROMPT, REFINE_PROMPT, ANSWER_PROMPT
@@ -25,22 +26,24 @@ google_api_key = os.getenv("GOOGLE_API_KEY")
 
 def file_processing(file_path):
     """Load the PDF document and create chunks"""
-    # reader = PdfReader("data/Forex_Trading_For_Total_Beginners.pdf")
     reader = PdfReader(file_path)
+
+    if len(reader.pages) > 10:
+        raise ValueError("Uploaded PDF must not be more than 10 pages.")
 
     docs = [
         Document(
-            page_content=page.extract_text(), 
+            page_content=page.extract_text() or "",
             metadata={"page": i}
             )
-        for i, page in enumerate(reader.pages[3:24])
+        for i, page in enumerate(reader.pages[:10])
         ]
     
     # Create a single document
-    document = ""
+    document = "\n".join(doc.page_content for doc in docs if doc.page_content.strip())
 
-    for doc in docs[2:]:
-        document += doc.page_content
+    if not document.strip():
+        raise ValueError("No extractable text was found in the uploaded PDF.")
     
     final_doc = [Document(page_content=document)]
     
@@ -50,6 +53,9 @@ def file_processing(file_path):
     chunk_overlap=200
     )
     chunks = splitter.split_documents(final_doc)
+
+    if not chunks:
+        raise ValueError("No text chunks were created from the uploaded PDF.")
     
     return final_doc, chunks
 
@@ -75,12 +81,16 @@ def llm_pipeline(file_path):
     refine_prompt=refine_prompt
     )
 
-    questions = refine_chain.run(final_doc)
-    
-    quizes = questions.split("\n\n")
+    questions_result = refine_chain.invoke({"input_documents": final_doc})
+    questions = (
+        questions_result.get("output_text", "")
+        if isinstance(questions_result, dict)
+        else str(questions_result)
+    )
+
+    quizes = [quiz.strip() for quiz in questions.split("\n\n") if quiz.strip()]
     
     # Vector Embeddings
-    from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
     embedding = GoogleGenerativeAIEmbeddings(
         model="gemini-embedding-2-preview"
@@ -89,10 +99,8 @@ def llm_pipeline(file_path):
     chroma_store = Chroma.from_documents(documents=chunks, embedding=embedding)
     chroma_retriever = chroma_store.as_retriever()
     
-    answer_prompt = PromptTemplate.from_template(
-       answer_prompt
-    )
-    
-    answer_chain = {"context": chroma_retriever, "question": RunnablePassthrough()} | ANSWER_PROMPT | groq
+    answer_prompt = PromptTemplate.from_template(ANSWER_PROMPT)
+
+    answer_chain = {"context": chroma_retriever, "question": RunnablePassthrough()} | answer_prompt | groq
     
     return answer_chain, quizes 
