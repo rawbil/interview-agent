@@ -21,8 +21,8 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
 
-@app.get("/")
-async def index(request: Request, response_class=HTMLResponse):
+@app.get("/", response_class=HTMLResponse)
+async def index(request: Request):
     return templates.TemplateResponse(request=request, name="index.html")
 
 
