@@ -1,0 +1,44 @@
+Metadata-Version: 2.4
+Name: fastapi-langchain-interview-app
+Version: 0.1.0
+Summary: FastAPI and LangChain application deployed on FastAPI Cloud
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi[standard]==0.141.1
+Requires-Dist: langchain==1.3.15
+Requires-Dist: langchain-openai==1.5.2
+Requires-Dist: python-dotenv==1.2.3
+Requires-Dist: langchain-groq==1.1.3
+Requires-Dist: langchain-community==0.4.2
+Requires-Dist: unstructured==0.25.2
+Requires-Dist: wikipedia==1.4.0
+Requires-Dist: wikipedia-api==0.15.0
+Requires-Dist: langchain-google-genai==4.3.5
+Requires-Dist: langchain-chroma==1.1.0
+Requires-Dist: langserve==0.3.3
+Requires-Dist: langgraph>=1.2.11
+Requires-Dist: langchain-tavily==0.2.18
+Requires-Dist: pypdf==6.16.2
+Requires-Dist: tiktoken
+Requires-Dist: uvicorn
+Requires-Dist: jinja2
+Requires-Dist: uv
+Requires-Dist: python-multipart
+
+## Interview Agent With Langchain Ecosystem
+
+```bash
+    pip install -r requirements.txt
+```
+
+Improvements:
+    1. Let user choose question count
+    2. Let user choose question difficulty
+    3. Enable editting or adding questions before analyzing
+    4. Add multiple file formats for users to download
+    5. Let user answer questions one by one, and give feedback and suggested improvements, and final score
+    6. Detect the topic(if resume, ask resume-relevant questions, if business report, adjust prompt to business-related)
+    7. Add BackgroundTasks with status of each task, instead of just showing one loading status
+    8. Voice(app asks questions by voice, user responds by voice)
+    9. Add timer mode, where users get a time limit to answer questions, after which they are marked as failed
+    10. Include page references
