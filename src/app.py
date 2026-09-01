@@ -70,7 +70,7 @@ def get_csv(file_path):
             
             csv_writer.writerow([quiz, answer.content])
 
-    return "/static/output/QA.csv"
+    return STATIC_DIR / f"{Path(file_path).stem}_QA.csv"
 
 @app.post("/analyze")
 async def generate_answer(request: Request, pdf_filename: Annotated[str, Form()]):
